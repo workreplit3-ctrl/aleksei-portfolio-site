@@ -135,7 +135,8 @@ button { background: none; border: 0; cursor: pointer; }
 .hero-intro strong { font-weight: 700; background: var(--cream); padding: 0 6px; border-radius: 999px; }
 
 /* ticker */
-.ticker { background: var(--ink); color: var(--rose); overflow: hidden; white-space: nowrap; padding: 22px 0; transform: rotate(-2deg) scale(1.05); position: relative; z-index: 3; margin-top: -40px; }
+.ticker-wrap { position: relative; z-index: 3; overflow-x: clip; margin-top: -40px; }
+.ticker { background: var(--ink); color: var(--rose); overflow: hidden; white-space: nowrap; padding: 22px 0; transform: rotate(-2deg) scale(1.05); position: relative; }
 .ticker-track { display: inline-flex; animation: tick 28s linear infinite; font-size: clamp(28px, 4vw, 56px); font-weight: 800; letter-spacing: -.04em; text-transform: uppercase; }
 .tick-item { display: inline-flex; align-items: center; gap: 28px; padding-right: 28px; }
 .tick-star { width: .55em; height: .55em; border-radius: 50%; background: var(--hot); display: inline-block; }
@@ -197,7 +198,7 @@ button { background: none; border: 0; cursor: pointer; }
 .principle-foot { display: flex; justify-content: space-between; margin-top: 14vh; padding-top: 20px; border-top: 1px solid rgba(246,200,195,.3); font: 12px var(--mono); text-transform: uppercase; color: rgba(251,244,241,.6); }
 
 /* credential */
-.credential { display: grid; grid-template-columns: minmax(280px, .78fr) minmax(0, 1.22fr); align-items: center; gap: clamp(30px, 6vw, 100px); padding: 16vh clamp(18px, 4vw, 60px); background: var(--blush); }
+.credential { display: grid; grid-template-columns: minmax(280px, .78fr) minmax(0, 1.22fr); align-items: center; gap: clamp(30px, 6vw, 100px); padding: 16vh clamp(18px, 4vw, 60px); background: var(--blush); overflow-x: clip; }
 .credential-copy { display: flex; flex-direction: column; align-items: start; gap: clamp(24px, 4vw, 48px); min-width: 0; }
 .badge { position: relative; width: clamp(130px, 15vw, 190px); aspect-ratio: 1; flex-shrink: 0; border-radius: 50%; background: var(--ink); color: var(--rose); display: grid; place-items: center; }
 .badge svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--rose); font: 600 9.5px var(--mono); letter-spacing: .12em; }
@@ -224,6 +225,13 @@ button { background: none; border: 0; cursor: pointer; }
 .site a.pill.back-to-top { position: fixed; }
 .back-to-top:hover { background: var(--cream); color: var(--ink); }
 .back-to-top:focus-visible { outline: 3px solid var(--hot); outline-offset: 4px; }
+.sound-toggle { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 65;
+  min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 10px 16px;
+  border: 1px solid rgba(251,244,241,.65); border-radius: 999px; background: var(--ink); color: var(--cream);
+  box-shadow: 0 4px 18px rgba(0,0,0,.18); font-size: 13px; font-weight: 500; transition: background .25s, color .25s; }
+.sound-toggle:hover { background: var(--cream); color: var(--ink); }
+.sound-toggle:focus-visible { outline: 3px solid var(--hot); outline-offset: 4px; }
+.sound-toggle svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
 @media (max-width: 767px) {
   .nav-hide { display: none; }

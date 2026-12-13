@@ -17,6 +17,78 @@ const EASE = [0.76, 0, 0.24, 1] as const;
 const SOFT = [0.16, 1, 0.3, 1] as const;
 const MotionDisabledContext = createContext(false);
 
+type AmbientSession = {
+  context: AudioContext;
+  master: GainNode;
+  endTimeout: number | null;
+};
+
+function createAmbientSoundscape(): AmbientSession | null {
+  const AudioContextConstructor = window.AudioContext
+    ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AudioContextConstructor) return null;
+
+  const context = new AudioContextConstructor();
+  const now = context.currentTime;
+  const master = context.createGain();
+  const lowPass = context.createBiquadFilter();
+  lowPass.type = 'lowpass';
+  lowPass.frequency.setValueAtTime(720, now);
+  lowPass.Q.setValueAtTime(0.35, now);
+  master.gain.setValueAtTime(0.001, now);
+  master.gain.linearRampToValueAtTime(0.72, now + 1.4);
+  master.gain.setValueAtTime(0.72, now + 14.6);
+  master.gain.linearRampToValueAtTime(0.001, now + 16.2);
+  lowPass.connect(master);
+  master.connect(context.destination);
+
+  const chords = [
+    { at: 0, until: 5.8, notes: [174.61, 261.63, 349.23] },
+    { at: 5.35, until: 11.15, notes: [146.83, 220, 293.66] },
+    { at: 10.7, until: 16.1, notes: [130.81, 196, 261.63] },
+  ];
+  for (const chord of chords) {
+    for (const [index, frequency] of chord.notes.entries()) {
+      const oscillator = context.createOscillator();
+      const voice = context.createGain();
+      const start = now + chord.at;
+      const end = now + chord.until;
+      oscillator.type = index === 2 ? 'triangle' : 'sine';
+      oscillator.frequency.setValueAtTime(frequency, start);
+      voice.gain.setValueAtTime(0.0001, start);
+      voice.gain.linearRampToValueAtTime(index === 2 ? 0.009 : 0.014, start + 1.8);
+      voice.gain.setValueAtTime(index === 2 ? 0.009 : 0.014, end - 1.6);
+      voice.gain.linearRampToValueAtTime(0.0001, end);
+      oscillator.connect(voice);
+      voice.connect(lowPass);
+      oscillator.start(start);
+      oscillator.stop(end + 0.05);
+    }
+  }
+
+  // A few soft, bell-like overtones give the chord changes a gentle sense of arrival.
+  for (const [at, frequency] of [[2.4, 523.25], [7.8, 440], [13, 392]] as const) {
+    const oscillator = context.createOscillator();
+    const voice = context.createGain();
+    const start = now + at;
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(frequency, start);
+    voice.gain.setValueAtTime(0.0001, start);
+    voice.gain.linearRampToValueAtTime(0.006, start + 0.16);
+    voice.gain.exponentialRampToValueAtTime(0.0001, start + 2.4);
+    oscillator.connect(voice);
+    voice.connect(lowPass);
+    oscillator.start(start);
+    oscillator.stop(start + 2.45);
+  }
+
+  return {
+    context,
+    master,
+    endTimeout: null,
+  };
+}
+
 function useMotionDisabled() {
   // Both hooks must run on every render, including when quiet mode changes.
   const quiet = useContext(MotionDisabledContext);
@@ -26,22 +98,30 @@ function useMotionDisabled() {
 
 const projects: Record<Lang, Project[]> = {
   ru: [
-    { number: '01', category: 'Telegram / сервис', title: 'Vacancy Bot Stars', description: 'VacaBot — агрегатор вакансий в Telegram. Быстрый вход в сервис без отдельного приложения.', image: image('vacabot-ru-square.svg'), alt: 'Главный экран VacaBot на русском языке', href: 'https://t.me/VacaBota_bot', linkLabel: 'Открыть бота', imageFit: 'contain', imageAspect: '1 / 1' },
-    { number: '02', category: 'Образовательный продукт', title: 'Course Tracker', description: 'Премиальный курс по созданию Telegram-ботов: 10 уроков от polling до webhook и базы данных, JavaScript-тренажёр с /start, /help и /menu, оплата через TON.', image: image('course-tracker.png'), alt: 'Главная страница Course Tracker', href: 'https://coursetb.replit.app/', linkLabel: 'Открыть продукт' },
-    { number: '03', category: 'Сайт бренда', title: 'Территория Свободы', description: 'Сайт ландшафтной студии: концептуальные проекты, рабочая документация и 3D-визуализация. Пакеты для участков до 20 и 50 соток.', image: image('territory-freedom-presentation.webp'), alt: 'Скриншот сайта «Территория Свободы» из презентации', href: 'https://territoriya-svobody.vercel.app/', linkLabel: 'Посетить сайт', imageFit: 'contain', imageAspect: '2000 / 1737' },
-    { number: '04', category: 'Telegram / продукт', title: 'Soundxb One', description: 'Отдельный Telegram-продукт soundxb1 с коротким входом в сценарий бота — без установки отдельного приложения.', image: image('soundxb-presentation.webp'), alt: 'Экран калькулятора аренды оборудования, используемый в презентации проекта 04', href: 'https://t.me/soundxb1_bot', linkLabel: 'Открыть бота', imageFit: 'contain', imageAspect: '810 / 1471' },
+    { number: '02', category: 'Образовательная платформа', title: 'Course Tracker', description: 'Премиальный курс по созданию Telegram-ботов: 10 уроков от polling до webhook и базы данных, JavaScript-тренажёр с /start, /help и /menu, оплата через TON.', image: image('generated/course-tracker-ru.webp'), alt: 'Главная страница Course Tracker', href: 'https://coursetb.replit.app/', linkLabel: 'Открыть продукт', imageFit: 'contain' },
+    { number: '03', category: 'Коммерческий сайт', title: 'Территория Свободы', description: 'Сайт ландшафтной студии: концептуальные проекты, рабочая документация и 3D-визуализация. Пакеты для участков до 20 и 50 соток.', image: image('generated/territory-freedom-ru.webp'), alt: 'Скриншот сайта «Территория Свободы» из презентации', href: 'https://territoriya-svobody.vercel.app/', linkLabel: 'Посетить сайт', imageFit: 'contain', imageAspect: '2000 / 1737' },
+    { number: '04', category: 'Автоматизация', title: 'Vacancy Bot Stars', description: 'Telegram-сервис для автоматизированного поиска вакансий. Объединяет предложения из нескольких источников и сокращает время ручного поиска работы.', image: image('generated/vacabot-ru-home.webp'), alt: 'Главный экран VacaBot на русском языке', href: 'https://t.me/VacaBota_bot', linkLabel: 'Открыть бота', imageFit: 'contain', imageAspect: '1 / 1' },
+    { number: '05', category: 'Дополнительный продукт', title: 'Soundxb One', description: 'Отдельный от сайта Telegram-продукт (рассчет стоимости услуг) для более легкого доступа через телефон', image: image('generated/soundxb-one.webp'), alt: 'Экран калькулятора аренды оборудования, используемый в презентации проекта 05', href: 'https://t.me/soundxb1_bot', linkLabel: 'Открыть бота', imageFit: 'contain', imageAspect: '810 / 1471' },
   ],
   en: [
-    { number: '01', category: 'Telegram / service', title: 'Vacancy Bot Stars', description: 'VacaBot brings job listings into Telegram, with a direct path into the service and no separate app to install.', image: image('vacabot-en.webp'), alt: 'VacaBot Telegram launch page', href: 'https://t.me/VacaBota_bot', linkLabel: 'Open the bot', imageFit: 'contain', imageAspect: '1 / 1' },
-    { number: '02', category: 'Education product', title: 'Course Tracker', description: 'A premium Telegram bot course: 10 lessons from polling to webhooks and databases, a JavaScript simulator for /start, /help, and /menu, and payments via TON.', image: image('course-tracker-en.webp'), alt: 'Course Tracker home page', href: 'https://coursetb.replit.app/', linkLabel: 'Explore the product' },
-    { number: '03', category: 'Brand website', title: 'Territory of Freedom', description: 'A landscape studio website for concepts, technical plans, 3D visualizations, and packages for plots up to 2,000 and 5,000 m².', image: image('territory-freedom-en-presentation.webp'), alt: 'Territory of Freedom website screenshot from the portfolio presentation', href: 'https://territoriya-svobody.vercel.app/', linkLabel: 'Visit the website', imageFit: 'contain', imageAspect: '1 / 1' },
-    { number: '04', category: 'Telegram / product', title: 'Soundxb One', description: 'A standalone soundxb1 Telegram product with a direct start flow, available without installing a separate app.', image: image('soundxb-presentation.webp'), alt: 'Equipment rental price calculator screen shown in project 04’s presentation', href: 'https://t.me/soundxb1_bot', linkLabel: 'Open the bot', imageFit: 'contain', imageAspect: '810 / 1471' },
+    { number: '02', category: 'Education platform', title: 'Course Tracker', description: 'A premium Telegram bot course: 10 lessons from polling to webhooks and databases, a JavaScript simulator for /start, /help, and /menu, and payments via TON.', image: image('generated/course-tracker-en.webp'), alt: 'Course Tracker home page', href: 'https://coursetb.replit.app/', linkLabel: 'Explore the product', imageFit: 'contain' },
+    { number: '03', category: 'Commercial website', title: 'Territory of Freedom', description: 'A landscape studio website for concepts, technical plans, 3D visualizations, and packages for plots up to 2,000 and 5,000 m².', image: image('generated/territory-freedom-en.webp'), alt: 'Territory of Freedom website screenshot from the portfolio presentation', href: 'https://territoriya-svobody.vercel.app/', linkLabel: 'Visit the website', imageFit: 'contain', imageAspect: '1 / 1' },
+    { number: '04', category: 'Automation', title: 'Vacancy Bot Stars', description: 'VacaBot brings job listings into Telegram, with a direct path into the service and no separate app to install.', image: image('generated/vacabot-en-home.webp'), alt: 'VacaBot Telegram launch page', href: 'https://t.me/VacaBota_bot', linkLabel: 'Open the bot', imageFit: 'contain', imageAspect: '1 / 1' },
+    { number: '05', category: 'Additional product', title: 'Soundxb One', description: 'A standalone soundxb1 Telegram product with a direct start flow, available without installing a separate app.', image: image('generated/soundxb-one.webp'), alt: 'Equipment rental price calculator screen shown in project 05’s presentation', href: 'https://t.me/soundxb1_bot', linkLabel: 'Open the bot', imageFit: 'contain', imageAspect: '810 / 1471' },
   ],
 };
 
 const hotelImages: Record<Lang, string[]> = {
-  ru: [image('skylodge-dashboard.png'), image('skylodge-bookings.png'), image('skylodge-rooms.png')],
-  en: [image('skylodge-dashboard.png'), image('skylodge-analytics-en.webp'), image('skylodge-expenses-en.webp')],
+  ru: [
+    image('generated/skylodge-dashboard.webp'),
+    image('generated/skylodge-bookings.webp'),
+    image('generated/skylodge-rooms.webp'),
+  ],
+  en: [
+    image('generated/skylodge-dashboard.webp'),
+    image('generated/skylodge-analytics-en.webp'),
+    image('generated/skylodge-expenses-en.webp'),
+  ],
 };
 const certificateImage = image('1million-prompters-certificate.webp');
 
@@ -49,12 +129,13 @@ const copy = {
   ru: {
     navWork: 'Работы', navAbout: 'Обо мне', navContact: 'Контакт', lang: 'EN',
     enter: 'Войти', enterQuiet: 'Войти без анимации',
+    muteSound: 'Выключить звук', playSound: 'Включить звук',
     entryLine: 'Независимый создатель цифровых продуктов: Telegram-боты, сайты, образовательные сервисы и платформа для отелей.',
     heroLabel: 'Портфолио цифровых продуктов',
-    intro: <>Создаю <strong>цифровые продукты</strong> — от Telegram-ботов и интерактивных сервисов до полноценных веб-приложений.</>,
+    intro: <>Превращаю идеи в <strong>работающие цифровые продукты</strong>.<br />Разрабатываю Telegram-ботов, веб-приложения и системы автоматизации для бизнеса — от первой идеи до запуска.</>,
     scroll: 'Листайте дальше', workLabel: 'Избранные проекты', workTitle: <>Идеи, которые<br />стали продуктами.</>,
     workNote: 'Разные задачи. Общий фокус — ясный сценарий, характер и польза в каждом касании.',
-    hotelTag: '05 / Hospitality platform', hotelTitle: <>SkyLodge —<br />сеть отелей</>,
+    hotelTag: '01 / Флагманский продукт', hotelTitle: <>SkyLodge —<br />сеть отелей</>,
     hotelIntro: 'Платформа для бронирований и управления гостями: единый взгляд на работу объектов и ежедневные операции.',
     dashboard: 'Панель управления', bookings: 'Календарь бронирований', rooms: 'Номерной фонд',
     operations: 'Операции и аналитика', roomsLine: 'Номерной фонд', expenses: 'Расходы',
@@ -74,12 +155,13 @@ const copy = {
   en: {
     navWork: 'Work', navAbout: 'Approach', navContact: 'Contact', lang: 'RU',
     enter: 'Enter', enterQuiet: 'Enter without motion',
+    muteSound: 'Mute sound', playSound: 'Play sound',
     entryLine: 'An independent digital product maker: Telegram bots, websites, educational products and a hotel operations platform.',
     heroLabel: 'Digital product portfolio',
-    intro: <>I build <strong>digital products</strong> — from Telegram bots and interactive services to full-featured web apps.</>,
+    intro: <>I turn ideas into <strong>working digital products</strong>.<br />I develop Telegram bots, web apps, and business automation systems — from the first idea to launch.</>,
     scroll: 'Scroll to explore', workLabel: 'Selected projects', workTitle: <>Ideas made<br />into products.</>,
     workNote: 'Different challenges. One focus: a clear flow, a distinct character, and utility in every interaction.',
-    hotelTag: '05 / Hospitality platform', hotelTitle: <>SkyLodge —<br />hotel network</>,
+    hotelTag: '01 / Flagship product', hotelTitle: <>SkyLodge —<br />hotel network</>,
     hotelIntro: 'A platform for bookings and guest operations: one clear view across properties and the work that keeps them moving.',
     dashboard: 'Operations dashboard', bookings: 'Analytics dashboard', rooms: 'Expense management',
     operations: 'Operations & analytics', roomsLine: 'Room inventory', expenses: 'Expenses',
@@ -321,7 +403,12 @@ function ProjectChapter({ project, index, onHover, viewLabel }: { project: Proje
 }
 
 /* ---------- Main ---------- */
-function Main({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
+function Main({ lang, setLang, soundOn, onToggleSound }: {
+  lang: Lang;
+  setLang: (l: Lang) => void;
+  soundOn: boolean;
+  onToggleSound: () => void;
+}) {
   const t = copy[lang];
   const work = projects[lang];
   const shots = hotelImages[lang];
@@ -387,11 +474,13 @@ function Main({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
         </motion.div>
       </section>
 
-      <div className="ticker" aria-hidden="true">
-        <div className="ticker-track">
-          {Array.from({ length: 4 }).map((_, k) => (
-            <span key={k}>{ticker.map((w, i) => <span key={i} className="tick-item">{w}<i className="tick-star" /></span>)}</span>
-          ))}
+      <div className="ticker-wrap">
+        <div className="ticker" aria-hidden="true">
+          <div className="ticker-track">
+            {Array.from({ length: 4 }).map((_, k) => (
+              <span key={k}>{ticker.map((w, i) => <span key={i} className="tick-item">{w}<i className="tick-star" /></span>)}</span>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -400,8 +489,6 @@ function Main({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
         <Rise><h2 className="mega">{t.workTitle}</h2></Rise>
         <Rise delay={0.15}><p className="note">{t.workNote}</p></Rise>
       </section>
-
-      {work.map((p, i) => <ProjectChapter key={p.number} project={p} index={i} onHover={setCursor} viewLabel={t.view} />)}
 
       <section className="hotel" ref={hotelRef}>
         <div className="hotel-head">
@@ -426,6 +513,8 @@ function Main({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
         </div>
         <div id="hotel-operations" className="kicker hotel-line">{t.hotelLine}</div>
       </section>
+
+      {work.map((p, i) => <ProjectChapter key={p.number} project={p} index={i} onHover={setCursor} viewLabel={t.view} />)}
 
       <section className="principle" id="approach">
         <span className="kicker">{t.approach}</span>
@@ -482,6 +571,17 @@ function Main({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
         onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: noMotion ? 'instant' : 'smooth' }); }}>
         {t.top} <span aria-hidden="true">↑</span>
       </a>
+      <button className="sound-toggle" type="button" onClick={onToggleSound}
+        aria-label={soundOn ? t.muteSound : t.playSound} aria-pressed={soundOn}
+        data-testid="button-sound-toggle">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+          {soundOn
+            ? <><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M18.5 5.5a9 9 0 0 1 0 13" /></>
+            : <><path d="m16 9 5 6" /><path d="m21 9-5 6" /></>}
+        </svg>
+        <span>{soundOn ? t.muteSound : t.playSound}</span>
+      </button>
     </motion.main>
   );
 }
@@ -491,6 +591,8 @@ function App() {
   const [entered, setEntered] = useState(false);
   const [wiping, setWiping] = useState(false);
   const [quietMotion, setQuietMotion] = useState(false);
+  const [soundOn, setSoundOn] = useState(false);
+  const soundSessionRef = useRef<AmbientSession | null>(null);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -505,7 +607,52 @@ function App() {
 
   useEffect(() => { document.body.style.overflow = entered ? '' : 'hidden'; }, [entered]);
 
+  const stopSound = () => {
+    const session = soundSessionRef.current;
+    soundSessionRef.current = null;
+    setSoundOn(false);
+    if (!session) return;
+    if (session.endTimeout !== null) window.clearTimeout(session.endTimeout);
+    const now = session.context.currentTime;
+    session.master.gain.cancelScheduledValues(now);
+    session.master.gain.setTargetAtTime(0.0001, now, 0.035);
+    window.setTimeout(() => { void session.context.close(); }, 140);
+  };
+
+  const startSound = () => {
+    stopSound();
+    try {
+      const session = createAmbientSoundscape();
+      if (!session) return;
+      soundSessionRef.current = session;
+      setSoundOn(true);
+      session.endTimeout = window.setTimeout(() => {
+        if (soundSessionRef.current === session) stopSound();
+      }, 16_600);
+      void session.context.resume().catch(() => {
+        if (soundSessionRef.current === session) stopSound();
+      });
+    } catch {
+      setSoundOn(false);
+    }
+  };
+
+  useEffect(() => () => {
+    const session = soundSessionRef.current;
+    if (session) {
+      if (session.endTimeout !== null) window.clearTimeout(session.endTimeout);
+      void session.context.close();
+    }
+  }, []);
+
+  const toggleSound = () => {
+    if (soundSessionRef.current) stopSound();
+    else startSound();
+  };
+
   const enter = (quiet: boolean) => {
+    if (quiet) stopSound();
+    else startSound();
     setQuietMotion(quiet);
     document.documentElement.classList.toggle('quiet', quiet);
     setWiping(!quiet);
@@ -516,7 +663,7 @@ function App() {
   return (
     <MotionDisabledContext.Provider value={quietMotion}>
       <div className="grain" aria-hidden="true" />
-      {entered && <Main lang={lang} setLang={setLang} />}
+      {entered && <Main lang={lang} setLang={setLang} soundOn={soundOn} onToggleSound={toggleSound} />}
       <AnimatePresence>
         {!entered && <Entry lang={lang} onEnter={enter} onLang={() => setLang(lang === 'ru' ? 'en' : 'ru')} />}
       </AnimatePresence>
