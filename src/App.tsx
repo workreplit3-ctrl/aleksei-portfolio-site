@@ -98,13 +98,13 @@ function useMotionDisabled() {
 
 const projects: Record<Lang, Project[]> = {
   ru: [
-    { number: '02', category: 'Образовательная платформа', title: 'Course Tracker', description: 'Премиальный курс по созданию Telegram-ботов: 10 уроков от polling до webhook и базы данных, JavaScript-тренажёр с /start, /help и /menu, оплата через TON.', image: image('generated/course-tracker-ru.webp'), alt: 'Главная страница Course Tracker', href: 'https://coursetb.replit.app/', linkLabel: 'Открыть продукт', imageFit: 'contain' },
-    { number: '03', category: 'Коммерческий сайт', title: 'Территория Свободы', description: 'Сайт ландшафтной студии: концептуальные проекты, рабочая документация и 3D-визуализация. Пакеты для участков до 20 и 50 соток.', image: image('generated/territory-freedom-ru.webp'), alt: 'Скриншот сайта «Территория Свободы» из презентации', href: 'https://territoriya-svobody.vercel.app/', linkLabel: 'Посетить сайт', imageFit: 'contain', imageAspect: '2000 / 1737' },
-    { number: '04', category: 'Автоматизация', title: 'Vacancy Bot Stars', description: 'Telegram-сервис для автоматизированного поиска вакансий. Объединяет предложения из нескольких источников и сокращает время ручного поиска работы.', image: image('generated/vacabot-ru-home.webp'), alt: 'Главный экран VacaBot на русском языке', href: 'https://t.me/VacaBota_bot', linkLabel: 'Открыть бота', imageFit: 'contain', imageAspect: '1 / 1' },
+    { number: '02', category: 'Образовательная платформа', title: 'Course Tracker', description: 'Премиальный курс по созданию Telegram-ботов: 10 уроков от polling до webhook и базы данных, JavaScript-тренажёр с /start, /help и /menu, оплата через TON.', image: image('generated/course-tracker-ru.webp'), alt: 'Главная страница Course Tracker', href: 'https://coursetb.replit.app/', linkLabel: 'Открыть продукт', imageFit: 'contain', imageAspect: '1764 / 1891' },
+    { number: '03', category: 'Коммерческий сайт', title: 'Территория Свободы', description: 'Сайт ландшафтной студии: концептуальные проекты, рабочая документация и 3D-визуализация. Пакеты для участков до 20 и 50 соток.', image: image('generated/territory-freedom-ru.webp'), alt: 'Скриншот сайта «Территория Свободы» из презентации', href: 'https://territoriya-svobody.vercel.app/', linkLabel: 'Посетить сайт', imageFit: 'contain', imageAspect: '2170 / 1885' },
+    { number: '04', category: 'Автоматизация', title: 'Vacancy Bot Stars', description: 'Telegram-сервис для автоматизированного поиска вакансий. Объединяет предложения из нескольких источников и сокращает время ручного поиска работы.', image: image('generated/vacabot-ru-home.webp'), alt: 'Главный экран VacaBot на русском языке', href: 'https://t.me/VacaBota_bot', linkLabel: 'Открыть бота', imageFit: 'contain', imageAspect: '571 / 1351' },
     { number: '05', category: 'Дополнительный продукт', title: 'Soundxb One', description: 'Отдельный от сайта Telegram-продукт (рассчет стоимости услуг) для более легкого доступа через телефон', image: image('generated/soundxb-one.webp'), alt: 'Экран калькулятора аренды оборудования, используемый в презентации проекта 05', href: 'https://t.me/soundxb1_bot', linkLabel: 'Открыть бота', imageFit: 'contain', imageAspect: '810 / 1471' },
   ],
   en: [
-    { number: '02', category: 'Education platform', title: 'Course Tracker', description: 'A premium Telegram bot course: 10 lessons from polling to webhooks and databases, a JavaScript simulator for /start, /help, and /menu, and payments via TON.', image: image('generated/course-tracker-en.webp'), alt: 'Course Tracker home page', href: 'https://coursetb.replit.app/', linkLabel: 'Explore the product', imageFit: 'contain' },
+    { number: '02', category: 'Education platform', title: 'Course Tracker', description: 'A premium Telegram bot course: 10 lessons from polling to webhooks and databases, a JavaScript simulator for /start, /help, and /menu, and payments via TON.', image: image('generated/course-tracker-en.webp'), alt: 'Course Tracker home page', href: 'https://coursetb.replit.app/', linkLabel: 'Explore the product', imageFit: 'contain', imageAspect: '1 / 1' },
     { number: '03', category: 'Commercial website', title: 'Territory of Freedom', description: 'A landscape studio website for concepts, technical plans, 3D visualizations, and packages for plots up to 2,000 and 5,000 m².', image: image('generated/territory-freedom-en.webp'), alt: 'Territory of Freedom website screenshot from the portfolio presentation', href: 'https://territoriya-svobody.vercel.app/', linkLabel: 'Visit the website', imageFit: 'contain', imageAspect: '1 / 1' },
     { number: '04', category: 'Automation', title: 'Vacancy Bot Stars', description: 'VacaBot brings job listings into Telegram, with a direct path into the service and no separate app to install.', image: image('generated/vacabot-en-home.webp'), alt: 'VacaBot Telegram launch page', href: 'https://t.me/VacaBota_bot', linkLabel: 'Open the bot', imageFit: 'contain', imageAspect: '1 / 1' },
     { number: '05', category: 'Additional product', title: 'Soundxb One', description: 'A standalone soundxb1 Telegram product with a direct start flow, available without installing a separate app.', image: image('generated/soundxb-one.webp'), alt: 'Equipment rental price calculator screen shown in project 05’s presentation', href: 'https://t.me/soundxb1_bot', linkLabel: 'Open the bot', imageFit: 'contain', imageAspect: '810 / 1471' },
@@ -135,7 +135,7 @@ const copy = {
     intro: <>Превращаю идеи в <strong>работающие цифровые продукты</strong>.<br />Разрабатываю Telegram-ботов, веб-приложения и системы автоматизации для бизнеса — от первой идеи до запуска.</>,
     scroll: 'Листайте дальше', workLabel: 'Избранные проекты', workTitle: <>Идеи, которые<br />стали продуктами.</>,
     workNote: 'Разные задачи. Общий фокус — ясный сценарий, характер и польза в каждом касании.',
-    hotelTag: '01 / Флагманский продукт', hotelTitle: <>SkyLodge —<br />сеть отелей</>,
+    hotelTag: '01 / Флагманский продукт', hotelTitleFirst: 'SkyLodge —', hotelTitleSecond: 'сеть отелей',
     hotelIntro: 'Платформа для бронирований и управления гостями: единый взгляд на работу объектов и ежедневные операции.',
     dashboard: 'Панель управления', bookings: 'Календарь бронирований', rooms: 'Номерной фонд',
     operations: 'Операции и аналитика', roomsLine: 'Номерной фонд', expenses: 'Расходы',
@@ -161,7 +161,7 @@ const copy = {
     intro: <>I turn ideas into <strong>working digital products</strong>.<br />I develop Telegram bots, web apps, and business automation systems — from the first idea to launch.</>,
     scroll: 'Scroll to explore', workLabel: 'Selected projects', workTitle: <>Ideas made<br />into products.</>,
     workNote: 'Different challenges. One focus: a clear flow, a distinct character, and utility in every interaction.',
-    hotelTag: '01 / Flagship product', hotelTitle: <>SkyLodge —<br />hotel network</>,
+    hotelTag: '01 / Flagship product', hotelTitleFirst: 'SkyLodge —', hotelTitleSecond: 'hotel network',
     hotelIntro: 'A platform for bookings and guest operations: one clear view across properties and the work that keeps them moving.',
     dashboard: 'Operations dashboard', bookings: 'Analytics dashboard', rooms: 'Expense management',
     operations: 'Operations & analytics', roomsLine: 'Room inventory', expenses: 'Expenses',
@@ -366,10 +366,7 @@ function ProjectChapter({ project, index, onHover, viewLabel }: { project: Proje
       </div>
       <motion.a
         className="chapter-visual"
-        style={{
-          clipPath: noMotion ? 'inset(0% 0% 0% 0% round 0px)' : clip,
-          ...(project.imageAspect ? { aspectRatio: project.imageAspect, height: 'auto' } : {}),
-        }}
+        style={{ clipPath: noMotion ? 'inset(0% 0% 0% 0% round 0px)' : clip }}
         href={project.href}
         target="_blank"
         rel="noreferrer"
@@ -383,10 +380,12 @@ function ProjectChapter({ project, index, onHover, viewLabel }: { project: Proje
         }}>
         <motion.div className="chapter-frame" style={{ rotateX: noMotion ? 0 : srx, rotateY: noMotion ? 0 : sry }}>
           <motion.img src={project.image} alt={project.alt} loading="lazy" decoding="async"
+              data-fit={project.imageFit ?? 'cover'} data-aspect-ratio={project.imageAspect}
               style={{
                 y: noMotion || project.imageFit === 'contain' ? 0 : imgY,
                 scale: noMotion || project.imageFit === 'contain' ? 1 : imgScale,
                 objectFit: project.imageFit ?? 'cover',
+                ...(project.imageAspect ? { aspectRatio: project.imageAspect } : {}),
               }} />
         </motion.div>
       </motion.a>
@@ -493,7 +492,12 @@ function Main({ lang, setLang, soundOn, onToggleSound }: {
       <section className="hotel" ref={hotelRef}>
         <div className="hotel-head">
           <span className="kicker">{t.hotelTag}</span>
-          <Rise><h2 className="mega">{t.hotelTitle}</h2></Rise>
+          <Rise>
+            <h2 className="mega">
+              <SplitWords>{t.hotelTitleFirst}</SplitWords><br />
+              <SplitWords>{t.hotelTitleSecond}</SplitWords>
+            </h2>
+          </Rise>
           <Rise delay={0.1}><p className="note">{t.hotelIntro}</p></Rise>
         </div>
       <HotelLens disabled={noMotion}>
